@@ -1,0 +1,39 @@
+name: OpenRGB BIOSTAR Windows x64
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Controllers/**'
+      - 'Build-OpenRGB.ps1'
+      - '.github/workflows/windows-build.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch OpenRGB 1.1
+        shell: pwsh
+        run: |
+          git clone --branch release_1.1 --recurse-submodules https://github.com/CalcProgrammer1/OpenRGB.git upstream
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git -C upstream rev-parse HEAD
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          modules: qt5compat
+          cache: true
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Build and package
+        shell: pwsh
+        run: ./Build-OpenRGB.ps1 -SourceDirectory ./upstream -QtBin (Split-Path (Get-Command qmake.exe).Source)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenRGB-BIOSTAR-DEV02-Windows-x64
+          path: dist/
+          if-no-files-found: error
