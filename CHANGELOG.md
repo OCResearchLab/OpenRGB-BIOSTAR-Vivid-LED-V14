@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0 RC2 — distribution preparation
+- Pinned upstream revision, source archive exporter and SHA256 manifests.
+- Build instructions, troubleshooting, issue forms and security policy.
+- No controller changes; probe design only. Private CI validation and third-party compliance pending.
+
 ## v1.0 RC1 — 2026-12-12
 - DEV-05 baseline with opt-in experimental AM5 model detection.
 - Board policy tests, actual model name, installation and startup scripts.

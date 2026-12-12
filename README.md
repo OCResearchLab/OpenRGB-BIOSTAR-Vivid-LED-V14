@@ -8,7 +8,7 @@
 ![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D4)
 ![OpenRGB](https://img.shields.io/badge/OpenRGB-1.1-7656A6)
 ![License](https://img.shields.io/badge/controller-GPL--2.0--or--later-blue)
-![Status](https://img.shields.io/badge/status-v1.0%20RC1-orange)
+![Status](https://img.shields.io/badge/status-v1.0%20RC2-orange)
 
 [Compatibility](#compatibility) · [Installation](#installation) · [Features](#features) · [Development](#development) · [License](#license)
 
@@ -83,7 +83,7 @@ REMOVE-AUTOSTART.ps1                   Startup removal
 OCRLab-Startup.ps1                     Startup launcher
 ```
 
-Build with MSVC 2022 x64, Qt 6.8.3 and upstream OpenRGB tag release_1.1. See [protocol notes](docs/PROTOCOL.md), [changelog](CHANGELOG.md) and [contributing](CONTRIBUTING.md). The overlay is not a full upstream source tree.
+Build with MSVC 2022 x64, Qt 6.8.3 and pinned upstream OpenRGB release_1.1. See [build instructions](BUILDING.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [compatibility probe design](docs/COMPATIBILITY-PROBE.md). RC2 CI prepares a full application source archive and SHA256 checksums; third-party corresponding source review remains open. See [protocol notes](docs/PROTOCOL.md), [changelog](CHANGELOG.md) and [contributing](CONTRIBUTING.md). The overlay is not a full upstream source tree.
 
 ## License
 

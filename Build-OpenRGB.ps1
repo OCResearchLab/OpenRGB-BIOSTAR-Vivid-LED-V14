@@ -1,6 +1,7 @@
 param(
     [string]$SourceDirectory = (Join-Path $PSScriptRoot 'upstream'),
-    [string]$QtBin = 'C:\Qt\6.8.3\msvc2022_64\bin'
+    [string]$QtBin = 'C:\Qt\6.8.3\msvc2022_64\bin',
+    [switch]$FromSourceArchive
 )
 $ErrorActionPreference = 'Stop'
 function Run-Native([string]$Exe, [string[]]$Arguments) {
@@ -8,6 +9,7 @@ function Run-Native([string]$Exe, [string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "$Exe failed ($LASTEXITCODE)" }
 }
 $SourceDirectory = [IO.Path]::GetFullPath($SourceDirectory)
+if ($FromSourceArchive -and !(Test-Path (Join-Path $SourceDirectory 'OpenRGB.pro'))) { throw 'Extract the full source archive first.' }
 if (!(Test-Path (Join-Path $SourceDirectory 'OpenRGB.pro'))) {
     if (Test-Path $SourceDirectory) { throw 'Source directory exists but OpenRGB.pro is missing.' }
     Run-Native 'git' @('clone','--branch','release_1.1','--recurse-submodules','https://github.com/CalcProgrammer1/OpenRGB.git',$SourceDirectory)
@@ -17,12 +19,21 @@ if (!(Get-Command cl.exe -ErrorAction SilentlyContinue) -or !(Get-Command nmake.
 $env:PATH = "$QtBin;$env:PATH"
 $dest = Join-Path $SourceDirectory 'Controllers\BiostarVividLEDController'
 New-Item -ItemType Directory -Force $dest | Out-Null
-Copy-Item "$PSScriptRoot\Controllers\BiostarVividLEDController\*" $dest -Force
+if (!$FromSourceArchive) { Copy-Item "$PSScriptRoot\Controllers\BiostarVividLEDController\*" $dest -Force }
 Push-Location $SourceDirectory
 try {
-    $tag = & git describe --tags --exact-match HEAD
-    if ($LASTEXITCODE -ne 0 -or $tag -ne 'release_1.1') { throw 'Expected upstream release_1.1 checkout.' }
-    $commit = & git rev-parse HEAD
+    $expected = '8e16de27858cf2be6af54a33ce003df74cb9fd3e'
+    if ($FromSourceArchive) {
+        $manifest = Get-Content (Join-Path $PSScriptRoot 'SOURCE-MANIFEST.json') -Raw | ConvertFrom-Json
+        if ($manifest.UpstreamCommit -ne $expected) { throw 'Unexpected source archive base.' }
+        $commit = $manifest.UpstreamCommit
+    } else {
+        $commit = & git rev-parse HEAD
+        if ($LASTEXITCODE -ne 0 -or $commit -ne $expected) { throw 'Unexpected upstream commit.' }
+        $overlayCommit = & git -C $PSScriptRoot rev-parse HEAD
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot identify overlay commit.' }
+        & (Join-Path $PSScriptRoot 'Package-Source.ps1') -SourceDirectory $SourceDirectory -UpstreamCommit $commit -OverlayCommit $overlayCommit
+    }
     Run-Native "$QtBin\qmake.exe" @('OpenRGB.pro','CONFIG-=debug_and_release','CONFIG+=release')
     $jom = Get-Command jom.exe -ErrorAction SilentlyContinue
     if ($jom) { Run-Native $jom.Source @() } else { Run-Native 'nmake.exe' @() }
@@ -42,11 +53,18 @@ try {
     foreach ($file in @('INSTALL-AUTOSTART.ps1','REMOVE-AUTOSTART.ps1','OCRLab-Startup.ps1','INSTALL-WINDOWS.md','README.md','Build-OpenRGB.ps1')) { Copy-Item (Join-Path $PSScriptRoot $file) $runtime }
     Copy-Item "$PSScriptRoot\docs" $runtime -Recurse
     Copy-Item "$PSScriptRoot\Controllers" $runtime -Recurse
+    foreach ($file in @('LICENSE','NOTICE.md','THIRD-PARTY-NOTICES.md','BUILDING.md','CHANGELOG.md','Package-Source.ps1')) { Copy-Item (Join-Path $PSScriptRoot $file) $runtime }
     Copy-Item "$PSScriptRoot\DISABLE-CORSAIR.ps1" $runtime
     Copy-Item "$PSScriptRoot\RESTORE-CORSAIR.ps1" $runtime
     Copy-Item "$PSScriptRoot\Controllers" (Join-Path $runtime 'OCRLab-source') -Recurse
     foreach ($license in @('LICENSE','LICENSE.txt','COPYING')) { if (Test-Path $license) { Copy-Item $license $runtime } }
-    @("Upstream: https://github.com/CalcProgrammer1/OpenRGB/tree/$commit", "Tag: release_1.1", 'OCRLab BIOSTAR v1.0 RC1: DEV-05 baseline; experimental model opt-in; source overlay included.') | Set-Content (Join-Path $runtime 'BUILD-INFO.txt')
+    @("Upstream: https://github.com/CalcProgrammer1/OpenRGB/tree/$commit", "Tag: release_1.1", 'OCRLab BIOSTAR RC2: private development build; redistribution review pending.') | Set-Content (Join-Path $runtime 'BUILD-INFO.txt')
     Get-FileHash (Join-Path $runtime 'OpenRGB.exe') -Algorithm SHA256 | Format-List | Out-String | Set-Content (Join-Path $runtime 'SHA256.txt')
+    $binaryZip = Join-Path $out 'OpenRGB-BIOSTAR-v1.0-RC2-Windows-x64.zip'
+    if (Test-Path $binaryZip) { throw 'Binary archive already exists.' }
+    Compress-Archive -Path $runtime -DestinationPath $binaryZip
+    Get-ChildItem $out -Filter '*.zip' | Sort-Object Name | ForEach-Object {
+        "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
+    } | Set-Content (Join-Path $out 'SHA256SUMS.txt') -Encoding ascii
     Write-Host "Build complete: $runtime"
 } finally { Pop-Location }

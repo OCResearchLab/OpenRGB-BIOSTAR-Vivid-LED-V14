@@ -6,6 +6,7 @@ on:
     paths:
       - 'Controllers/**'
       - 'Build-OpenRGB.ps1'
+      - 'Package-Source.ps1'
       - '*.ps1'
       - 'tests/**'
       - 'docs/**'
@@ -45,6 +46,8 @@ jobs:
         run: ./Build-OpenRGB.ps1 -SourceDirectory ./upstream -QtBin (Split-Path (Get-Command qmake.exe).Source)
       - uses: actions/upload-artifact@v4
         with:
-          name: OpenRGB-BIOSTAR-v1.0-RC1-Windows-x64
-          path: dist/
+          name: OpenRGB-BIOSTAR-v1.0-RC2-private
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
           if-no-files-found: error

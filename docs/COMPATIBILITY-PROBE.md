@@ -1,0 +1,3 @@
+# Compatibility probe — design (not implemented)
+
+Planned read-only diagnostic: collect DMI model/revision, BIOS, OS, PCI SMBus IDs and PawnIO availability. Hardware access must be gated by matching BIOSTAR candidate identity and known SMBus transport. Only the known MCU identification and channel A state registers may be read. No writes, address scan, profile loading or automatic installation. Report TXT/JSON with no serial numbers or usernames. Implement and validate separately before distribution. Existing OpenRGB detector is not a standalone read-only probe because normal profile application can write after detection.
