@@ -2,13 +2,29 @@
 #pragma once
 #include "RGBController.h"
 #include "BiostarVividLEDController.h"
+#include "BiostarSmoothRGB.h"
+#include <chrono>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
 class RGBController_BiostarVividLED : public RGBController
 {
 public:
-    RGBController_BiostarVividLED(i2c_smbus_interface* bus, const BiostarVividLEDController::State& state);
+    RGBController_BiostarVividLED(i2c_smbus_interface* bus, const BiostarVividLEDController::State& state,
+                                  bool channel_b = false, unsigned fps = 30);
     ~RGBController_BiostarVividLED() override;
 private:
     BiostarVividLEDController controller;
+    std::mutex animation_mutex;
+    std::condition_variable animation_cv;
+    std::thread animation_thread;
+    bool stopping = false, running = false;
+    unsigned generation = 0, fps = 30;
+    int animation_effect = 10;
+    double period = 6.0;
+    BiostarSmoothRGB::Color palette[3] = {};
+    std::chrono::steady_clock::time_point epoch;
+    void AnimationLoop();
     void DeviceUpdateLEDs() override;
     void DeviceUpdateZoneLEDs(int zone) override;
     void DeviceUpdateSingleLED(int led) override;

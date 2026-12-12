@@ -3,6 +3,9 @@
 #include "RGBController_BiostarVividLED.h"
 #include "LogManager.h"
 #include <QSettings>
+#include <QCoreApplication>
+#include <QFile>
+#include <QFileInfo>
 #include <cstring>
 static DetectedControllers DetectBiostarVividLED(std::vector<i2c_smbus_interface*>& buses)
 {
@@ -22,7 +25,25 @@ static DetectedControllers DetectBiostarVividLED(std::vector<i2c_smbus_interface
             LOG_WARNING("[BIOSTAR V14] State read failed or unsupported MCU state");
             continue;
         }
-        result.push_back(new RGBController_BiostarVividLED(bus, state));
+        const QString dir = QCoreApplication::applicationDirPath();
+        unsigned fps = 30;
+        QFile fps_file(dir + "/SMOOTH-FPS.txt");
+        if(fps_file.open(QIODevice::ReadOnly))
+        {
+            bool ok = false;
+            const unsigned v = fps_file.read(32).trimmed().toUInt(&ok);
+            if(ok && (v == 10 || v == 20 || v == 30)) fps = v;
+        }
+        result.push_back(new RGBController_BiostarVividLED(bus, state, false, fps));
+        if(QFileInfo::exists(dir + "/ENABLE-ARGB-B.txt"))
+        {
+            BiostarVividLEDController probe_b(bus, true);
+            BiostarVividLEDController::State b = {};
+            if(probe_b.ReadState(b))
+                result.push_back(new RGBController_BiostarVividLED(bus, b, true, fps));
+            else LOG_WARNING("[BIOSTAR V14] Experimental channel B read failed; not registered");
+        }
+        LOG_WARNING("[BIOSTAR V14] Smooth RGB limit %u FPS; channel B requires explicit opt-in", fps);
         break;
     }
     return result;

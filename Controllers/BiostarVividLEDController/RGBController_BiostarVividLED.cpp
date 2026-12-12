@@ -2,21 +2,29 @@
 #include "RGBController_BiostarVividLED.h"
 #include "LogManager.h"
 #include <algorithm>
-RGBController_BiostarVividLED::RGBController_BiostarVividLED(i2c_smbus_interface* bus, const BiostarVividLEDController::State& s) : controller(bus)
+using namespace BiostarSmoothRGB;
+static Color Extract(RGBColor c)
 {
-    name = "BIOSTAR A620MP-E PRO";
+    return {uint8_t(RGBGetRValue(c)), uint8_t(RGBGetGValue(c)), uint8_t(RGBGetBValue(c))};
+}
+RGBController_BiostarVividLED::RGBController_BiostarVividLED(i2c_smbus_interface* bus,
+    const BiostarVividLEDController::State& s, bool channel_b, unsigned requested_fps)
+    : controller(bus, channel_b), fps((std::max)(10u, (std::min)(30u, requested_fps)))
+{
+    name = channel_b ? "BIOSTAR A620MP-E PRO (ARGB B - experimental)" : "BIOSTAR A620MP-E PRO";
     vendor = "BIOSTAR";
-    description = "VIVID LED V14 - 5V ARGB";
+    description = channel_b ? "VIVID LED V14 - 5V ARGB B (experimental)" : "VIVID LED V14 - 5V ARGB";
     version = "V14";
-    location = std::string(bus->info.device_name) + ": 0x58";
+    location = std::string(bus->info.device_name) + (channel_b ? ": 0x58 / B" : ": 0x58");
     type = DEVICE_TYPE_MOTHERBOARD;
-    const char* names[] = {"Off", "Meteor", "Lightning", "Wave", "Starry Sky", "Rainbow", "Aurora", "Breathe", "Shine", "Static"};
+    const char* names[] = {"Off", "Meteor", "Lightning", "Wave", "Starry Sky", "Rainbow", "Aurora", "Breathe", "Shine", "Static",
+                           "Smooth Rainbow", "Smooth Breathing", "Smooth Color Cycle", "Smooth Color Transition"};
     const RGBColor initial = ToRGBColor(s.red, s.green, s.blue);
-    for(int i = 0; i < 10; ++i)
+    for(int i = 0; i < 14; ++i)
     {
         mode m;
         m.name = names[i];
-        m.value = i ? 0x80 + i : 0;
+        m.value = i >= 10 ? 0x100 + i : (i ? 0x80 + i : 0);
         if(i)
         {
             m.flags = MODE_FLAG_HAS_BRIGHTNESS;
@@ -24,53 +32,116 @@ RGBController_BiostarVividLED::RGBController_BiostarVividLED(i2c_smbus_interface
             if(i != 9)
             {
                 m.flags |= MODE_FLAG_HAS_SPEED;
-                m.speed_min = 1; m.speed_max = 255; m.speed = 256 - std::max(1, int(s.speed));
+                m.speed_min = 1; m.speed_max = 255;
+                m.speed = i >= 10 ? 237u : 256u - (std::max)(1u, unsigned(s.speed));
             }
             if(i == 9)
             {
                 m.flags |= MODE_FLAG_HAS_PER_LED_COLOR;
                 m.color_mode = MODE_COLORS_PER_LED;
             }
+            else if(i != 5 && i != 10)
+            {
+                m.flags |= MODE_FLAG_HAS_MODE_SPECIFIC_COLOR;
+                m.color_mode = MODE_COLORS_MODE_SPECIFIC;
+                m.colors_min = m.colors_max = i == 12 ? 3 : (i == 13 ? 2 : 1);
+                m.colors.push_back(initial);
+                if(m.colors_max >= 2) m.colors.push_back(ToRGBColor(0,0,255));
+                if(m.colors_max >= 3) m.colors.push_back(ToRGBColor(0,255,0));
+            }
         }
         modes.push_back(m);
     }
     zone z;
-    z.name = "5V ARGB"; z.type = ZONE_TYPE_SINGLE;
+    z.name = channel_b ? "5V ARGB B" : "5V ARGB"; z.type = ZONE_TYPE_SINGLE;
     z.leds_min = z.leds_max = z.leds_count = 1;
     zones.push_back(z);
-    led l; l.name = "5V ARGB"; l.value = 0; leds.push_back(l);
+    led l; l.name = z.name; l.value = 0; leds.push_back(l);
     SetupColors();
     colors[0] = initial;
-    if(s.effect < 0x81 || s.effect > 0x89)
-    {
-        LOG_WARNING("[BIOSTAR V14] Unknown initial mode 0x%02X; select an effect to initialize", unsigned(s.effect));
-        active_mode = 0;
-    }
-    else
-    {
-        active_mode = (s.enable & 0x80) ? s.effect - 0x80 : 0;
-    }
+    active_mode = (controller.IsEnabled(s.enable) && s.effect >= 0x81 && s.effect <= 0x89) ? s.effect - 0x80 : 0;
+    animation_thread = std::thread(&RGBController_BiostarVividLED::AnimationLoop, this);
 }
-RGBController_BiostarVividLED::~RGBController_BiostarVividLED() { Shutdown(); }
+RGBController_BiostarVividLED::~RGBController_BiostarVividLED()
+{
+    Shutdown();
+    {
+        std::lock_guard<std::mutex> lock(animation_mutex);
+        stopping = true; running = false;
+    }
+    animation_cv.notify_all();
+    if(animation_thread.joinable()) animation_thread.join();
+}
 void RGBController_BiostarVividLED::DeviceUpdateLEDs()
 {
+    std::lock_guard<std::mutex> lock(animation_mutex);
     if(active_mode != 9 || colors.empty()) return;
-    const RGBColor c = colors[0];
-    if(!controller.SetColor(RGBGetRValue(c), RGBGetGValue(c), RGBGetBValue(c)))
+    const Color c = Extract(colors[0]);
+    if(!controller.SetColor(c.r, c.g, c.b))
         LOG_WARNING("[BIOSTAR V14] RGB write failed");
 }
 void RGBController_BiostarVividLED::DeviceUpdateZoneLEDs(int zone) { if(zone == 0) DeviceUpdateLEDs(); }
 void RGBController_BiostarVividLED::DeviceUpdateSingleLED(int led) { if(led == 0) DeviceUpdateLEDs(); }
 void RGBController_BiostarVividLED::DeviceUpdateMode()
 {
+    std::lock_guard<std::mutex> lock(animation_mutex);
+    running = false; ++generation; animation_cv.notify_all();
     if(active_mode < 0 || active_mode >= int(modes.size()) || colors.empty()) return;
     const mode& m = modes[active_mode];
-    const RGBColor c = colors[0];
+    const bool smooth = active_mode >= 10;
+    const bool colored = active_mode != 0 && active_mode != 5 && active_mode != 10;
+    Color c = Extract(m.colors.empty() ? colors[0] : m.colors[0]);
+    palette[0] = c;
+    palette[1] = m.colors.size() > 1 ? Extract(m.colors[1]) : Color{0,0,255};
+    palette[2] = m.colors.size() > 2 ? Extract(m.colors[2]) : Color{0,255,0};
+    period = Period(m.speed);
+    if(smooth) c = Sample(active_mode, 0.0, period, palette);
     BiostarVividLEDController::State s = {};
-    s.effect = uint8_t(m.value);
-    s.red = RGBGetRValue(c); s.green = RGBGetGValue(c); s.blue = RGBGetBValue(c);
-    s.brightness = uint8_t(std::min(m.brightness, 255u));
-    s.speed = uint8_t(256u - std::max(1u, std::min(m.speed, 255u)));
-    if(!controller.Apply(s, active_mode != 0, active_mode == 9, (m.flags & MODE_FLAG_HAS_SPEED) != 0))
+    s.effect = smooth ? 0x89 : uint8_t(m.value);
+    s.red = c.r; s.green = c.g; s.blue = c.b;
+    s.brightness = uint8_t((std::min)(m.brightness, 255u));
+    s.speed = uint8_t(256u - (std::max)(1u, (std::min)(m.speed, 255u)));
+    if(!controller.Apply(s, active_mode != 0, colored || smooth, !smooth && (m.flags & MODE_FLAG_HAS_SPEED) != 0))
+    {
         LOG_WARNING("[BIOSTAR V14] Mode update failed (possibly partial)");
+        return;
+    }
+    if(smooth)
+    {
+        animation_effect = active_mode;
+        epoch = std::chrono::steady_clock::now();
+        running = true;
+        animation_cv.notify_all();
+    }
+}
+void RGBController_BiostarVividLED::AnimationLoop()
+{
+    using Clock = std::chrono::steady_clock;
+    const auto interval = std::chrono::nanoseconds(1000000000LL / fps);
+    std::unique_lock<std::mutex> lock(animation_mutex);
+    while(!stopping)
+    {
+        animation_cv.wait(lock, [this]{return stopping || running;});
+        if(stopping) break;
+        const unsigned current = generation;
+        unsigned errors = 0;
+        auto next = Clock::now() + interval;
+        while(running && !stopping && generation == current)
+        {
+            if(animation_cv.wait_until(lock, next, [this,current]{return stopping || !running || generation != current;})) break;
+            const auto now = Clock::now();
+            const Color c = Sample(animation_effect, std::chrono::duration<double>(now-epoch).count(), period, palette);
+            if(!controller.SetColor(c.r, c.g, c.b, true))
+            {
+                if(++errors >= 3)
+                {
+                    running = false;
+                    LOG_WARNING("[BIOSTAR V14] Smooth RGB stopped after three consecutive transfer errors; reselect mode to retry");
+                }
+            }
+            else errors = 0;
+            next = now + interval;
+            if(next <= Clock::now()) next = Clock::now() + interval;
+        }
+    }
 }

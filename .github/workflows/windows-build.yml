@@ -29,11 +29,18 @@ jobs:
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
+      - name: Protocol and animation unit tests
+        shell: pwsh
+        run: |
+          cl.exe /nologo /EHsc /std:c++17 /Itests /IControllers/BiostarVividLEDController tests/test_protocol.cpp Controllers/BiostarVividLEDController/BiostarVividLEDController.cpp /Fe:protocol-test.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./protocol-test.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Build and package
         shell: pwsh
         run: ./Build-OpenRGB.ps1 -SourceDirectory ./upstream -QtBin (Split-Path (Get-Command qmake.exe).Source)
       - uses: actions/upload-artifact@v4
         with:
-          name: OpenRGB-BIOSTAR-DEV02-Windows-x64
+          name: OpenRGB-BIOSTAR-DEV03-Windows-x64
           path: dist/
           if-no-files-found: error
