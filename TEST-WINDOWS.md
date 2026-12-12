@@ -1,0 +1,2 @@
+# DEV02 hardware acceptance
+Use official PawnIO and MSVC runtime x64. Keep Secure Boot, HVCI and Defender enabled; no test signing. Close all OpenRGB and VIVID instances; stop Corsair service only if blocking SMBus. Back up %APPDATA%/OpenRGB; extract separately, run START-BIOSTAR.cmd elevated. Verify device detection, static R/G/B/white/#112233, brightness 255/128/0/255, Off and all nine modes, speed endpoints. Check profiles, restart and cold boot before setting up autostart. Do not scan SMBus or test SPD, 12V, Music or firmware. Experimental build.

@@ -1,2 +1,3 @@
 # OCResearchLab-OpenRGB-BIOSTAR
 Native BIOSTAR VIVID LED V14 support for OpenRGB.
+DEV02 experimental Windows x64 overlay for upstream release_1.1. Tested board: A620MP-E PRO, PCI 1022:790B subsystem 1565:370D, MCU 0x14 at 0x58, PawnIO PIIX4 port 0. No writes on detection. Only 5V ARGB; no direct A7 access, SPD, 12V, Music, per-LED addressing or firmware writes. A5 byte Red; A6 word Green low / Blue high; A8 brightness; A9 inverse speed; A4 effects 81–89; 97 bit 7 RMW. Static color only pending animated color validation. Existing Corsair mutex conflict unresolved. Build and hardware validation pending. GPL-2.0-or-later controller source. Upstream: https://github.com/CalcProgrammer1/OpenRGB/tree/release_1.1
