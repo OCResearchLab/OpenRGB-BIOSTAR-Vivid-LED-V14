@@ -39,9 +39,11 @@ try {
     Copy-Item "$PSScriptRoot\START-BIOSTAR.cmd" $runtime
     Copy-Item "$PSScriptRoot\TEST-WINDOWS.md" $runtime
     Copy-Item "$PSScriptRoot\SMOOTH-FPS.txt" $runtime
+    Copy-Item "$PSScriptRoot\DISABLE-CORSAIR.ps1" $runtime
+    Copy-Item "$PSScriptRoot\RESTORE-CORSAIR.ps1" $runtime
     Copy-Item "$PSScriptRoot\Controllers" (Join-Path $runtime 'OCRLab-source') -Recurse
     foreach ($license in @('LICENSE','LICENSE.txt','COPYING')) { if (Test-Path $license) { Copy-Item $license $runtime } }
-    @("Upstream: https://github.com/CalcProgrammer1/OpenRGB/tree/$commit", "Tag: release_1.1", 'OCRLab BIOSTAR DEV03: source overlay included; experimental hardware support.') | Set-Content (Join-Path $runtime 'BUILD-INFO.txt')
+    @("Upstream: https://github.com/CalcProgrammer1/OpenRGB/tree/$commit", "Tag: release_1.1", 'OCRLab BIOSTAR DEV04: source overlay included; experimental hardware support.') | Set-Content (Join-Path $runtime 'BUILD-INFO.txt')
     Get-FileHash (Join-Path $runtime 'OpenRGB.exe') -Algorithm SHA256 | Format-List | Out-String | Set-Content (Join-Path $runtime 'SHA256.txt')
     Write-Host "Build complete: $runtime"
 } finally { Pop-Location }

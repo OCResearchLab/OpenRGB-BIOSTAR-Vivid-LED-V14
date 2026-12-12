@@ -5,7 +5,7 @@
 #include <QSettings>
 #include <QCoreApplication>
 #include <QFile>
-#include <QFileInfo>
+#include <QThread>
 #include <cstring>
 static DetectedControllers DetectBiostarVividLED(std::vector<i2c_smbus_interface*>& buses)
 {
@@ -20,7 +20,14 @@ static DetectedControllers DetectBiostarVividLED(std::vector<i2c_smbus_interface
            bus->info.pci_subsystem_vendor != 0x1565 || bus->info.pci_subsystem_device != 0x370D) continue;
         BiostarVividLEDController probe(bus);
         BiostarVividLEDController::State state = {};
-        if(!probe.ReadState(state))
+        bool ready = false;
+        for(int attempt = 0; attempt < 3; ++attempt)
+        {
+            if(probe.ReadState(state)) { ready = true; break; }
+            LOG_WARNING("[BIOSTAR V14] State read attempt %d failed, register 0x%02X", attempt + 1, unsigned(probe.LastErrorRegister()));
+            if(attempt < 2) QThread::msleep(100);
+        }
+        if(!ready)
         {
             LOG_WARNING("[BIOSTAR V14] State read failed or unsupported MCU state");
             continue;
@@ -35,15 +42,7 @@ static DetectedControllers DetectBiostarVividLED(std::vector<i2c_smbus_interface
             if(ok && (v == 10 || v == 20 || v == 30)) fps = v;
         }
         result.push_back(new RGBController_BiostarVividLED(bus, state, false, fps));
-        if(QFileInfo::exists(dir + "/ENABLE-ARGB-B.txt"))
-        {
-            BiostarVividLEDController probe_b(bus, true);
-            BiostarVividLEDController::State b = {};
-            if(probe_b.ReadState(b))
-                result.push_back(new RGBController_BiostarVividLED(bus, b, true, fps));
-            else LOG_WARNING("[BIOSTAR V14] Experimental channel B read failed; not registered");
-        }
-        LOG_WARNING("[BIOSTAR V14] Smooth RGB limit %u FPS; channel B requires explicit opt-in", fps);
+        LOG_WARNING("[BIOSTAR V14] Both physical ARGB headers share channel A; Smooth limit %u FPS", fps);
         break;
     }
     return result;

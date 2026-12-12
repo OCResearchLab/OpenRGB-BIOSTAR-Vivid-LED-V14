@@ -18,13 +18,13 @@ RGBController_BiostarVividLED::RGBController_BiostarVividLED(i2c_smbus_interface
     location = std::string(bus->info.device_name) + (channel_b ? ": 0x58 / B" : ": 0x58");
     type = DEVICE_TYPE_MOTHERBOARD;
     const char* names[] = {"Off", "Meteor", "Lightning", "Wave", "Starry Sky", "Rainbow", "Aurora", "Breathe", "Shine", "Static",
-                           "Smooth Rainbow", "Smooth Breathing", "Smooth Color Cycle", "Smooth Color Transition"};
+                           "Smooth Breathing", "Smooth Color Cycle", "Smooth Color Transition"};
     const RGBColor initial = ToRGBColor(s.red, s.green, s.blue);
-    for(int i = 0; i < 14; ++i)
+    for(int i = 0; i < 13; ++i)
     {
         mode m;
         m.name = names[i];
-        m.value = i >= 10 ? 0x100 + i : (i ? 0x80 + i : 0);
+        m.value = i >= 10 ? 0x101 + i : (i ? 0x80 + i : 0);
         if(i)
         {
             m.flags = MODE_FLAG_HAS_BRIGHTNESS;
@@ -40,11 +40,11 @@ RGBController_BiostarVividLED::RGBController_BiostarVividLED(i2c_smbus_interface
                 m.flags |= MODE_FLAG_HAS_PER_LED_COLOR;
                 m.color_mode = MODE_COLORS_PER_LED;
             }
-            else if(i != 5 && i != 10)
+            else if(i != 5)
             {
                 m.flags |= MODE_FLAG_HAS_MODE_SPECIFIC_COLOR;
                 m.color_mode = MODE_COLORS_MODE_SPECIFIC;
-                m.colors_min = m.colors_max = i == 12 ? 3 : (i == 13 ? 2 : 1);
+                m.colors_min = m.colors_max = i == 11 ? 3 : (i == 12 ? 2 : 1);
                 m.colors.push_back(initial);
                 if(m.colors_max >= 2) m.colors.push_back(ToRGBColor(0,0,255));
                 if(m.colors_max >= 3) m.colors.push_back(ToRGBColor(0,255,0));
@@ -78,7 +78,7 @@ void RGBController_BiostarVividLED::DeviceUpdateLEDs()
     if(active_mode != 9 || colors.empty()) return;
     const Color c = Extract(colors[0]);
     if(!controller.SetColor(c.r, c.g, c.b))
-        LOG_WARNING("[BIOSTAR V14] RGB write failed");
+        LOG_WARNING("[BIOSTAR V14] RGB write failed, register 0x%02X", unsigned(controller.LastErrorRegister()));
 }
 void RGBController_BiostarVividLED::DeviceUpdateZoneLEDs(int zone) { if(zone == 0) DeviceUpdateLEDs(); }
 void RGBController_BiostarVividLED::DeviceUpdateSingleLED(int led) { if(led == 0) DeviceUpdateLEDs(); }
@@ -89,13 +89,13 @@ void RGBController_BiostarVividLED::DeviceUpdateMode()
     if(active_mode < 0 || active_mode >= int(modes.size()) || colors.empty()) return;
     const mode& m = modes[active_mode];
     const bool smooth = active_mode >= 10;
-    const bool colored = active_mode != 0 && active_mode != 5 && active_mode != 10;
+    const bool colored = active_mode != 0 && active_mode != 5;
     Color c = Extract(m.colors.empty() ? colors[0] : m.colors[0]);
     palette[0] = c;
     palette[1] = m.colors.size() > 1 ? Extract(m.colors[1]) : Color{0,0,255};
     palette[2] = m.colors.size() > 2 ? Extract(m.colors[2]) : Color{0,255,0};
     period = Period(m.speed);
-    if(smooth) c = Sample(active_mode, 0.0, period, palette);
+    if(smooth) c = Sample(m.value - 0x100, 0.0, period, palette);
     BiostarVividLEDController::State s = {};
     s.effect = smooth ? 0x89 : uint8_t(m.value);
     s.red = c.r; s.green = c.g; s.blue = c.b;
@@ -103,12 +103,12 @@ void RGBController_BiostarVividLED::DeviceUpdateMode()
     s.speed = uint8_t(256u - (std::max)(1u, (std::min)(m.speed, 255u)));
     if(!controller.Apply(s, active_mode != 0, colored || smooth, !smooth && (m.flags & MODE_FLAG_HAS_SPEED) != 0))
     {
-        LOG_WARNING("[BIOSTAR V14] Mode update failed (possibly partial)");
+        LOG_WARNING("[BIOSTAR V14] Mode update failed (possibly partial), register 0x%02X", unsigned(controller.LastErrorRegister()));
         return;
     }
     if(smooth)
     {
-        animation_effect = active_mode;
+        animation_effect = m.value - 0x100;
         epoch = std::chrono::steady_clock::now();
         running = true;
         animation_cv.notify_all();
@@ -136,7 +136,7 @@ void RGBController_BiostarVividLED::AnimationLoop()
                 if(++errors >= 3)
                 {
                     running = false;
-                    LOG_WARNING("[BIOSTAR V14] Smooth RGB stopped after three consecutive transfer errors; reselect mode to retry");
+                    LOG_WARNING("[BIOSTAR V14] Smooth RGB stopped after three consecutive transfer errors, last register 0x%02X; reselect mode to retry", unsigned(controller.LastErrorRegister()));
                 }
             }
             else errors = 0;

@@ -42,6 +42,18 @@ int main()
     assert(a.Apply(s,true,true,true) && bus.regs[0xA4]==0x87 && bus.regs[0xA5]==10 && bus.regs[0xA6]==0x1E14 && bus.regs[0xA8]==127 && bus.regs[0xA9]==64);
     assert(b.Apply(s,true,true,true) && bus.regs[0xAA]==0x87 && bus.regs[0xAB]==10 && bus.regs[0xAC]==0x1E14 && bus.regs[0xAE]==127 && bus.regs[0xAF]==64);
     assert(bus.regs[0x97]==0xC2);
+    n=bus.writes.size();
+    s.speed=32;
+    assert(a.Apply(s,true,true,true) && bus.writes.size()==n+1 && bus.writes.back()==0xA9);
+    n=bus.writes.size();
+    s.brightness=64;
+    assert(a.Apply(s,true,true,true) && bus.writes.size()==n+1 && bus.writes.back()==0xA8);
+    n=bus.writes.size();
+    assert(a.Apply(s,true,true,true) && bus.writes.size()==n);
+    bus.fail=true; s.speed=16;
+    assert(!a.Apply(s,true,true,true) && a.LastErrorRegister()==0xA9);
+    bus.fail=false;
+    assert(a.Apply(s,true,true,true) && bus.regs[0xA9]==16);
     using namespace BiostarSmoothRGB;
     Color p[]={{255,0,0},{0,0,255},{0,255,0}};
     assert(Period(255)==2.0 && Period(1)==60.0);
