@@ -3,7 +3,9 @@
 - [x] DEV-05 hardware validation reported on A620MP-E PRO.
 - [x] GPL v2 license text included and project notice added.
 - [x] Initial third-party component inventory documented.
-- [ ] RC1 build and hardware regression, packaged startup scripts.
+- [x] RC1 and RC2 CI build and unit tests.
+- [ ] Hardware regression, packaged startup scripts.
+- [ ] Independent rebuild from extracted FullSource.
 - [ ] Check repository history for proprietary material, secrets and personal identifiers.
 - [ ] Verify file-level upstream license grants and compatibility with actual Qt and other dependencies.
 - [ ] Inventory exact binary package and provenance of every bundled third-party component, including PawnIO library/modules.

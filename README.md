@@ -83,7 +83,7 @@ REMOVE-AUTOSTART.ps1                   Startup removal
 OCRLab-Startup.ps1                     Startup launcher
 ```
 
-Build with MSVC 2022 x64, Qt 6.8.3 and pinned upstream OpenRGB release_1.1. See [build instructions](BUILDING.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [compatibility probe design](docs/COMPATIBILITY-PROBE.md). RC2 CI prepares a full application source archive and SHA256 checksums; third-party corresponding source review remains open. See [protocol notes](docs/PROTOCOL.md), [changelog](CHANGELOG.md) and [contributing](CONTRIBUTING.md). The overlay is not a full upstream source tree.
+Build with MSVC 2022 x64, Qt 6.8.3 and pinned upstream OpenRGB release_1.1. See [build instructions](BUILDING.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [compatibility probe design](docs/COMPATIBILITY-PROBE.md). RC2 CI successfully generated a full application source archive and SHA256 checksums; independent source rebuild and third-party corresponding source review remain open. The standalone Compatibility-Report.ps1 inventory is available in the repository; it does not access MCU registers. See [protocol notes](docs/PROTOCOL.md), [changelog](CHANGELOG.md) and [contributing](CONTRIBUTING.md). The overlay is not a full upstream source tree.
 
 ## License
 
