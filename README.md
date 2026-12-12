@@ -1,3 +1,5 @@
 # OC | ResearchLab - OpenRGB BIOSTAR
-DEV-04 native OpenRGB 1.1 overlay for BIOSTAR A620MP-E PRO / VIVID V14.
+DEV-05 native OpenRGB 1.1 overlay for BIOSTAR A620MP-E PRO / VIVID V14.
 DEV-03 hardware validated: hardware effect colors and smooth whole-zone transitions at 30 FPS. Both physical 5V ARGB headers follow channel A; channel B registers accept writes but no observed output. DEV-04 removes channel B UI and redundant Smooth Rainbow, defaults to 30 FPS, optimizes hardware setting writes, logs failing registers, retries read-only detection. Optional reversible Corsair service scripts. No verified per-LED protocol or true smooth spatial rainbow; hardware Rainbow remains. See TEST-WINDOWS.md. DEV-04 not hardware validated. GPL-2.0-or-later.
+
+DEV-05 adds Direct mode for the single verified ARGB zone, latest-frame coalescing, a 30 FPS streaming cap, cached color writes and a three-error stop. Effects Plugin 1.1 interoperability and synchronization with RTX are pending physical validation. DEV-04 remains a separate successful build. No upstream submission yet.

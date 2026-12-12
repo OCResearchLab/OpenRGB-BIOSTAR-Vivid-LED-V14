@@ -18,24 +18,24 @@ RGBController_BiostarVividLED::RGBController_BiostarVividLED(i2c_smbus_interface
     location = std::string(bus->info.device_name) + (channel_b ? ": 0x58 / B" : ": 0x58");
     type = DEVICE_TYPE_MOTHERBOARD;
     const char* names[] = {"Off", "Meteor", "Lightning", "Wave", "Starry Sky", "Rainbow", "Aurora", "Breathe", "Shine", "Static",
-                           "Smooth Breathing", "Smooth Color Cycle", "Smooth Color Transition"};
+                           "Smooth Breathing", "Smooth Color Cycle", "Smooth Color Transition", "Direct"};
     const RGBColor initial = ToRGBColor(s.red, s.green, s.blue);
-    for(int i = 0; i < 13; ++i)
+    for(int i = 0; i < 14; ++i)
     {
         mode m;
         m.name = names[i];
-        m.value = i >= 10 ? 0x101 + i : (i ? 0x80 + i : 0);
+        m.value = i == direct_index ? 0x200 : i >= 10 ? 0x101 + i : (i ? 0x80 + i : 0);
         if(i)
         {
             m.flags = MODE_FLAG_HAS_BRIGHTNESS;
             m.brightness_min = 0; m.brightness_max = 255; m.brightness = s.brightness;
-            if(i != 9)
+            if(i != 9 && i != direct_index)
             {
                 m.flags |= MODE_FLAG_HAS_SPEED;
                 m.speed_min = 1; m.speed_max = 255;
                 m.speed = i >= 10 ? 237u : 256u - (std::max)(1u, unsigned(s.speed));
             }
-            if(i == 9)
+            if(i == 9 || i == direct_index)
             {
                 m.flags |= MODE_FLAG_HAS_PER_LED_COLOR;
                 m.color_mode = MODE_COLORS_PER_LED;
@@ -75,7 +75,13 @@ RGBController_BiostarVividLED::~RGBController_BiostarVividLED()
 void RGBController_BiostarVividLED::DeviceUpdateLEDs()
 {
     std::lock_guard<std::mutex> lock(animation_mutex);
-    if(active_mode != 9 || colors.empty()) return;
+    if(colors.empty()) return;
+    if(active_mode == direct_index)
+    {
+        if(direct_ready) { direct_color = Extract(colors[0]); direct_pending = true; animation_cv.notify_all(); }
+        return;
+    }
+    if(active_mode != 9) return;
     const Color c = Extract(colors[0]);
     if(!controller.SetColor(c.r, c.g, c.b))
         LOG_WARNING("[BIOSTAR V14] RGB write failed, register 0x%02X", unsigned(controller.LastErrorRegister()));
@@ -85,10 +91,11 @@ void RGBController_BiostarVividLED::DeviceUpdateSingleLED(int led) { if(led == 0
 void RGBController_BiostarVividLED::DeviceUpdateMode()
 {
     std::lock_guard<std::mutex> lock(animation_mutex);
-    running = false; ++generation; animation_cv.notify_all();
+    running = false; direct_ready = false; direct_pending = false; direct_errors = 0; ++generation; animation_cv.notify_all();
     if(active_mode < 0 || active_mode >= int(modes.size()) || colors.empty()) return;
     const mode& m = modes[active_mode];
-    const bool smooth = active_mode >= 10;
+    const bool direct = active_mode == direct_index;
+    const bool smooth = active_mode >= 10 && !direct;
     const bool colored = active_mode != 0 && active_mode != 5;
     Color c = Extract(m.colors.empty() ? colors[0] : m.colors[0]);
     palette[0] = c;
@@ -97,7 +104,7 @@ void RGBController_BiostarVividLED::DeviceUpdateMode()
     period = Period(m.speed);
     if(smooth) c = Sample(m.value - 0x100, 0.0, period, palette);
     BiostarVividLEDController::State s = {};
-    s.effect = smooth ? 0x89 : uint8_t(m.value);
+    s.effect = (smooth || direct) ? 0x89 : uint8_t(m.value);
     s.red = c.r; s.green = c.g; s.blue = c.b;
     s.brightness = uint8_t((std::min)(m.brightness, 255u));
     s.speed = uint8_t(256u - (std::max)(1u, (std::min)(m.speed, 255u)));
@@ -105,6 +112,12 @@ void RGBController_BiostarVividLED::DeviceUpdateMode()
     {
         LOG_WARNING("[BIOSTAR V14] Mode update failed (possibly partial), register 0x%02X", unsigned(controller.LastErrorRegister()));
         return;
+    }
+    if(direct)
+    {
+        direct_ready = true;
+        direct_color = c;
+        animation_cv.notify_all();
     }
     if(smooth)
     {
@@ -119,10 +132,33 @@ void RGBController_BiostarVividLED::AnimationLoop()
     using Clock = std::chrono::steady_clock;
     const auto interval = std::chrono::nanoseconds(1000000000LL / fps);
     std::unique_lock<std::mutex> lock(animation_mutex);
+    auto direct_next = Clock::now();
+    const auto direct_interval = std::chrono::nanoseconds(33333334);
     while(!stopping)
     {
-        animation_cv.wait(lock, [this]{return stopping || running;});
+        animation_cv.wait(lock, [this]{return stopping || running || (direct_ready && direct_pending);});
         if(stopping) break;
+        if(direct_ready && direct_pending)
+        {
+            const unsigned current = generation;
+            if(Clock::now() < direct_next &&
+               animation_cv.wait_until(lock, direct_next, [this,current]{return stopping || generation != current || !direct_ready;})) continue;
+            if(stopping || !direct_ready || generation != current) continue;
+            const Color c = direct_color;
+            direct_pending = false;
+            if(!controller.SetColor(c.r, c.g, c.b, true))
+            {
+                if(++direct_errors >= 3)
+                {
+                    direct_ready = false;
+                    LOG_WARNING("[BIOSTAR V14] Direct stopped after three consecutive transfer errors, register 0x%02X; reselect Direct to retry", unsigned(controller.LastErrorRegister()));
+                }
+                else direct_pending = true;
+            }
+            else direct_errors = 0;
+            direct_next = Clock::now() + direct_interval;
+            continue;
+        }
         const unsigned current = generation;
         unsigned errors = 0;
         auto next = Clock::now() + interval;

@@ -19,6 +19,10 @@ private:
     std::condition_variable animation_cv;
     std::thread animation_thread;
     bool stopping = false, running = false;
+    bool direct_ready = false, direct_pending = false;
+    unsigned direct_errors = 0;
+    BiostarSmoothRGB::Color direct_color = {};
+    static constexpr int direct_index = 13;
     unsigned generation = 0, fps = 30;
     int animation_effect = 10;
     double period = 6.0;

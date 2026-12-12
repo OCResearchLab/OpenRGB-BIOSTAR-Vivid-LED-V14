@@ -41,6 +41,6 @@ jobs:
         run: ./Build-OpenRGB.ps1 -SourceDirectory ./upstream -QtBin (Split-Path (Get-Command qmake.exe).Source)
       - uses: actions/upload-artifact@v4
         with:
-          name: OpenRGB-BIOSTAR-DEV04-Windows-x64
+          name: OpenRGB-BIOSTAR-DEV05-Windows-x64
           path: dist/
           if-no-files-found: error
