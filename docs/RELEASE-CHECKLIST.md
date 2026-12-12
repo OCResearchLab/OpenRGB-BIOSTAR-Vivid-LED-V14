@@ -1,0 +1,17 @@
+# Public release gate
+
+- [x] DEV-05 hardware validation reported on A620MP-E PRO.
+- [x] GPL v2 license text included and project notice added.
+- [x] Initial third-party component inventory documented.
+- [ ] RC1 build and hardware regression, packaged startup scripts.
+- [ ] Check repository history for proprietary material, secrets and personal identifiers.
+- [ ] Verify file-level upstream license grants and compatibility with actual Qt and other dependencies.
+- [ ] Inventory exact binary package and provenance of every bundled third-party component, including PawnIO library/modules.
+- [ ] Obtain applicable full licenses, notices and corresponding source (including dependencies as required).
+- [ ] Package complete corresponding source for exact binary, including build/install scripts and any required interface definitions; publish equivalent access alongside binary.
+- [ ] Record immutable revisions and SHA256 checksums.
+- [ ] Verify redistribution rights and runtime dependency obligations.
+- [ ] Authorize visibility change and release publication.
+- [ ] Prepare upstream merge request separately.
+
+Until these gates pass, do not publish binary artifacts as a compliant stable release.

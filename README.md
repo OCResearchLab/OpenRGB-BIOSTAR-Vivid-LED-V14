@@ -1,32 +1,98 @@
-# OC | ResearchLab — OpenRGB BIOSTAR Vivid LED V14
+<div align="center">
 
-Windows x64 native controller overlay for OpenRGB 1.1. Independent community project, not affiliated with BIOSTAR or OpenRGB.
+# OC | ResearchLab
+### OpenRGB — BIOSTAR Vivid LED V14
+
+**Native motherboard RGB control. One application. No VIVID LED DJ required on the tested board.**
+
+![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D4)
+![OpenRGB](https://img.shields.io/badge/OpenRGB-1.1-7656A6)
+![License](https://img.shields.io/badge/controller-GPL--2.0--or--later-blue)
+![Status](https://img.shields.io/badge/status-v1.0%20RC1-orange)
+
+[Compatibility](#compatibility) · [Installation](#installation) · [Features](#features) · [Development](#development) · [License](#license)
+
+</div>
+
+---
+
+## Overview
+
+An independent native controller overlay for OpenRGB 1.1, developed through hardware experiments and protocol analysis of BIOSTAR Vivid LED V14. It allows supported motherboards to be controlled alongside GPUs and other OpenRGB devices, using PawnIO rather than the vendor's BS_LED driver.
+
+The DEV-05 baseline was tested on a BIOSTAR A620MP-E PRO with a Ryzen 5 7600X and RTX 3070 AORUS MASTER under Windows 11. RC1 extends detection to experimental AM5 candidates and packages optional startup scripts. RC1 regression testing and public binary distribution review remain open.
+
+## Features
+
+| Hardware control | Software control |
+| --- | --- |
+| Full RGB color | Direct mode (one logical LED) |
+| Brightness and speed | OpenRGB Effects Plugin 1.1 integration |
+| Nine native effects | Smooth Breathing, Color Cycle and Color Transition |
+| Off / on control | Cached color writes, latest-frame coalescing, up to 30 FPS |
+| Both headers followed channel A on tested board | Optional elevated Windows autostart and profile restoration |
+
+Native effects: Meteor, Lightning, Wave, Starry Sky, Rainbow, Aurora, Breathe, Shine and Static.
+
+**Limitations:** no individual physical LED addressing, no true smooth spatial rainbow, no verified independent second channel. Hardware animations may visibly step. Direct mode controls the whole logical zone. The 30 FPS cap is for streaming, not a guarantee of hardware refresh rate.
 
 ## Compatibility
 
 | Motherboard | Status |
 | --- | --- |
-| BIOSTAR A620MP-E PRO | DEV-05 hardware validated |
-| BIOSTAR A620MH AURORA | Experimental candidate, not tested |
-| BIOSTAR B650MP-E PRO | Experimental candidate, not tested |
-| BIOSTAR B650MXC PRO | Experimental candidate, not tested |
-| BIOSTAR B650MT-E PRO | Experimental candidate, not tested |
+| BIOSTAR A620MP-E PRO | Hardware validated (DEV-05) |
+| BIOSTAR A620MH AURORA | Experimental / untested |
+| BIOSTAR B650MP-E PRO | Experimental / untested |
+| BIOSTAR B650MXC PRO | Experimental / untested |
+| BIOSTAR B650MT-E PRO | Experimental / untested |
 
-Candidate models appear in the vendor application configuration supplied during development. This does not establish protocol compatibility. Experimental detection requires an explicit empty file named `ENABLE-EXPERIMENTAL-BIOSTAR.txt` alongside OpenRGB.exe, a matching model, AMD 1022:790B PawnIO PIIX4 port 0, BIOSTAR PCI subsystem vendor 1565, MCU ID 14h and plausible readable channel A state. The original verified board retains its exact subsystem-device gate. No Intel support or unrestricted bus scans. Detection itself only reads known registers; normal OpenRGB profile application can write after detection. Do not opt in with automatic profiles enabled before manual validation. Other models require additional evidence.
+Experimental models are opt-in: create an empty `ENABLE-EXPERIMENTAL-BIOSTAR.txt` alongside OpenRGB.exe **only after reading the testing guide**. Detection checks DMI, AMD SMBus 1022:790B, PawnIO PIIX4 port 0, BIOSTAR PCI subsystem vendor 1565, MCU ID 14h and plausible channel A state. The verified model retains its exact subsystem-device gate. No Intel support or unrestricted probing. Detection reads known registers; profile application can write after detection. Disable automatic profiles and plugin startup before experimenting. Candidate listing is not proof of compatibility.
 
-## Features
-- Full RGB, brightness, speed and native hardware effects.
-- Smooth Breathing, Color Cycle and Color Transition (10/20/30 FPS).
-- Direct mode and OpenRGB Effects Plugin 1.1 compatibility; one logical LED, newest-frame coalescing, up to 30 FPS, cached writes and error stop.
-- Both physical ARGB headers followed channel A on the tested board only. No individual physical LED addressing or true smooth spatial rainbow.
-- Optional Windows elevated autostart, no global UAC or security policy changes.
+## Installation
 
-## Install
-See [INSTALL-WINDOWS.md](INSTALL-WINDOWS.md) and [TEST-WINDOWS.md](TEST-WINDOWS.md). PawnIO must be installed through its official installer. Effects Plugin 1.1 is separate. Close other RGB software before use. Do not use the raw SMBus tools while effects run.
+1. Read [Windows installation](INSTALL-WINDOWS.md) and back up existing OpenRGB profiles.
+2. Install [PawnIO](https://pawnio.eu/) from its official provider.
+3. Extract the complete build into a fresh administrator-controlled Program Files directory. Run START-BIOSTAR.cmd and verify detection.
+4. Optionally install [Effects Plugin](https://openrgb.org/plugin_effects.html) 1.1 separately and select Direct.
+5. Disable OpenRGB's built-in Start at Login before enabling the optional OCRLab scheduled startup.
 
-## Validation
-See [docs/VALIDATION.md](docs/VALIDATION.md) and [docs/PROTOCOL.md](docs/PROTOCOL.md).
-DEV-05 is the hardware-tested baseline; v1.0 release candidate adds experimental detection and packaging, which need regression testing. No upstream submission yet.
+Public downloads are not yet released. Private CI artifacts are development builds, not a public release. No global UAC, Defender or Secure Boot changes are required.
 
-## Source and license
-GPL-2.0-or-later controller overlay. Build using Build-OpenRGB.ps1 and upstream OpenRGB tag release_1.1 (including submodules). See upstream licensing and dependency notices. Before public binary distribution verify complete corresponding source and license obligations for the exact build and bundled dependencies. No vendor firmware or proprietary BIOSTAR binaries included in the overlay.
+## Hardware validation
+
+| Test | DEV-05 |
+| --- | --- |
+| RGB / native effects / brightness / speed | Reported working |
+| Smooth whole-zone animations | Reported working |
+| Direct and Effects Plugin | Reported working |
+| Synchronization with RTX 3070 | Reported working |
+| Elevated autostart / saved profile | Reported working |
+| AC cold boot after uninstalling VIVID LED DJ | Reported working |
+
+Residual BS_LED removal and quantified long-duration stress testing were not independently confirmed. See [validation report](docs/VALIDATION.md) and [RC1 test guide](TEST-WINDOWS.md).
+
+## Development
+
+```text
+Controllers/BiostarVividLEDController/  Native controller and detection
+tests/                                 Protocol and board-policy tests
+docs/                                  Protocol, validation and release notes
+Build-OpenRGB.ps1                      Windows build
+INSTALL-AUTOSTART.ps1                  Optional startup registration
+REMOVE-AUTOSTART.ps1                   Startup removal
+OCRLab-Startup.ps1                     Startup launcher
+```
+
+Build with MSVC 2022 x64, Qt 6.8.3 and upstream OpenRGB tag release_1.1. See [protocol notes](docs/PROTOCOL.md), [changelog](CHANGELOG.md) and [contributing](CONTRIBUTING.md). The overlay is not a full upstream source tree.
+
+## License
+
+Controller overlay: GPL-2.0-or-later; see [LICENSE](LICENSE). OpenRGB and its dependencies retain their respective copyright and license terms. See [NOTICE](NOTICE.md), [third-party review](THIRD-PARTY-NOTICES.md) and [publication checklist](docs/RELEASE-CHECKLIST.md). The binary release remains gated on complete corresponding source and dependency redistribution review.
+
+Independent community project; not affiliated with or endorsed by BIOSTAR, ELAN or OpenRGB. No proprietary BIOSTAR application binaries or firmware are included in the overlay. No warranty.
+
+<div align="center">
+
+**OC | ResearchLab** · Hardware research & interoperability
+
+</div>
