@@ -8,10 +8,10 @@ static Color Extract(RGBColor c)
     return {uint8_t(RGBGetRValue(c)), uint8_t(RGBGetGValue(c)), uint8_t(RGBGetBValue(c))};
 }
 RGBController_BiostarVividLED::RGBController_BiostarVividLED(i2c_smbus_interface* bus,
-    const BiostarVividLEDController::State& s, bool channel_b, unsigned requested_fps)
+    const BiostarVividLEDController::State& s, bool channel_b, unsigned requested_fps, const std::string& board_name)
     : controller(bus, channel_b), fps((std::max)(10u, (std::min)(30u, requested_fps)))
 {
-    name = channel_b ? "BIOSTAR A620MP-E PRO (ARGB B - experimental)" : "BIOSTAR A620MP-E PRO";
+    name = board_name + (channel_b ? " (ARGB B - experimental)" : "");
     vendor = "BIOSTAR";
     description = channel_b ? "VIVID LED V14 - 5V ARGB B (experimental)" : "VIVID LED V14 - 5V ARGB";
     version = "V14";

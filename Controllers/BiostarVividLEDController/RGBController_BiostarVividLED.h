@@ -11,7 +11,7 @@ class RGBController_BiostarVividLED : public RGBController
 {
 public:
     RGBController_BiostarVividLED(i2c_smbus_interface* bus, const BiostarVividLEDController::State& state,
-                                  bool channel_b = false, unsigned fps = 30);
+                                  bool channel_b = false, unsigned fps = 30, const std::string& board_name = "BIOSTAR A620MP-E PRO");
     ~RGBController_BiostarVividLED() override;
 private:
     BiostarVividLEDController controller;

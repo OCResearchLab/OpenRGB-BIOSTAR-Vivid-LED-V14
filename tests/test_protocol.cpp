@@ -1,5 +1,6 @@
 #include "BiostarVividLEDController.h"
 #include "BiostarSmoothRGB.h"
+#include "BiostarBoardPolicy.h"
 #include <cassert>
 #include <iostream>
 #include <array>
@@ -16,6 +17,19 @@ struct Bus : i2c_smbus_interface
 };
 int main()
 {
+    using namespace BiostarBoardPolicy;
+    assert(VerifiedModel("A620MP-E PRO") && !VerifiedModel("B650MP-E PRO"));
+    assert(CandidateModel("B650MP-E PRO") && CandidateModel("B650MXC PRO") &&
+           CandidateModel("B650MT-E PRO") && CandidateModel("A620MH AURORA"));
+    assert(!CandidateModel("B760MXC PRO") && !CandidateModel("UNKNOWN"));
+    assert(AllowedSubsystem("A620MP-E PRO",0x1565,0x370D));
+    assert(!AllowedSubsystem("A620MP-E PRO",0x1565,0x1234));
+    assert(AllowedSubsystem("B650MP-E PRO",0x1565,0x1234));
+    assert(!AllowedSubsystem("B650MP-E PRO",0x1234,0x1234));
+    assert(!AllowedSubsystem("UNKNOWN",0x1565,0x370D));
+    assert(PlausibleState(0x82,0x89,50) && PlausibleState(0x80,0x85,240));
+    assert(!PlausibleState(0xff,0x89,50) && !PlausibleState(0x80,0,50) &&
+           !PlausibleState(0x80,0x85,0));
     Bus bus;
     bus.regs[3]=0x14; bus.regs[0x97]=2;
     bus.regs[0xA4]=0x89; bus.regs[0xAA]=0x89;
