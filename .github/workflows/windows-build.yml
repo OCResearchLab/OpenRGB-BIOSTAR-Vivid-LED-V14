@@ -44,10 +44,59 @@ jobs:
       - name: Build and package
         shell: pwsh
         run: ./Build-OpenRGB.ps1 -SourceDirectory ./upstream -QtBin (Split-Path (Get-Command qmake.exe).Source)
+      - name: Inventory packaged binaries
+        shell: pwsh
+        run: |
+          $root = (Resolve-Path dist/OpenRGB-BIOSTAR).Path
+          Get-ChildItem $root -Recurse -File | Where-Object { $_.Extension -in '.dll','.exe','.bin','.sys','.lib' } | ForEach-Object {
+            [pscustomobject]@{
+              Path = $_.FullName.Substring($root.Length + 1)
+              SHA256 = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
+              Bytes = $_.Length
+              FileVersion = $_.VersionInfo.FileVersion
+              Product = $_.VersionInfo.ProductName
+            }
+          } | Export-Csv dist/BINARY-INVENTORY.csv -NoTypeInformation
       - uses: actions/upload-artifact@v4
         with:
           name: OpenRGB-BIOSTAR-v1.0-RC2-private
           path: |
             dist/*.zip
             dist/SHA256SUMS.txt
+            dist/BINARY-INVENTORY.csv
           if-no-files-found: error
+  source-rebuild:
+    needs: build
+    runs-on: windows-2022
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: OpenRGB-BIOSTAR-v1.0-RC2-private
+          path: incoming
+      - name: Verify and extract source
+        shell: pwsh
+        run: |
+          $name = 'OpenRGB-BIOSTAR-v1.0-RC2-FullSource.zip'
+          $line = @(Get-Content incoming/SHA256SUMS.txt | Where-Object { $_ -match ('  ' + [regex]::Escape($name) + '$') })
+          if ($line.Count -ne 1) { throw 'Missing unique source checksum' }
+          if ((Get-FileHash "incoming/$name").Hash -ne ($line[0] -split ' ')[0]) { throw 'Source checksum mismatch' }
+          Expand-Archive "incoming/$name" extracted
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          modules: qt5compat
+          cache: true
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Rebuild without upstream clone
+        shell: pwsh
+        working-directory: extracted/OpenRGB-BIOSTAR-Source
+        run: ./Build-OpenRGB.ps1 -FromSourceArchive -QtBin (Split-Path (Get-Command qmake.exe).Source)
+      - name: Verify reconstructed executable
+        shell: pwsh
+        run: |
+          $exe = 'extracted/OpenRGB-BIOSTAR-Source/dist/OpenRGB-BIOSTAR/OpenRGB.exe'
+          if (!(Test-Path $exe)) { throw 'Rebuilt executable missing' }
+          Get-FileHash $exe -Algorithm SHA256

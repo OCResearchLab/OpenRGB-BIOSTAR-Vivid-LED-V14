@@ -4,7 +4,8 @@
 - [x] GPL v2 license text included and project notice added.
 - [x] Initial third-party component inventory documented.
 - [x] RC1 and RC2 CI build and unit tests.
-- [ ] Hardware regression, packaged startup scripts.
+- [x] RC2 general hardware operation reported working.
+- [ ] Explicit RC2 packaged startup and cold boot regression.
 - [ ] Independent rebuild from extracted FullSource.
 - [ ] Check repository history for proprietary material, secrets and personal identifiers.
 - [ ] Verify file-level upstream license grants and compatibility with actual Qt and other dependencies.

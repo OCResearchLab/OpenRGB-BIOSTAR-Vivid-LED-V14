@@ -9,3 +9,6 @@ RC1 and RC2 CI builds succeeded. RC2 artifact 16629014274 is private and not cle
 - FullSource archive includes upstream tracked prebuilt dependencies, so it too remains private pending review.
 
 Next: inventory actual artifact, map every binary/static dependency to source and terms, and test a clean rebuild from extracted FullSource. No public binary release or compliance certification yet.
+
+## Automated evidence
+The next private CI run exports BINARY-INVENTORY.csv with paths, hashes, sizes and version metadata of packaged executable/library/module files, and runs an independent source archive rebuild on a fresh Windows runner. The inventory is evidence for provenance review, not a license grant; static dependencies must still be checked separately.
