@@ -52,6 +52,7 @@ try {
     Copy-Item "$PSScriptRoot\SMOOTH-FPS.txt" $runtime
     foreach ($file in @('INSTALL-AUTOSTART.ps1','REMOVE-AUTOSTART.ps1','OCRLab-Startup.ps1','INSTALL-WINDOWS.md','README.md','Build-OpenRGB.ps1')) { Copy-Item (Join-Path $PSScriptRoot $file) $runtime }
     Copy-Item "$PSScriptRoot\docs" $runtime -Recurse
+    Copy-Item "$PSScriptRoot\LICENSES" $runtime -Recurse
     Copy-Item "$PSScriptRoot\Controllers" $runtime -Recurse
     foreach ($file in @('LICENSE','NOTICE.md','THIRD-PARTY-NOTICES.md','BUILDING.md','CHANGELOG.md','Package-Source.ps1','Compatibility-Report.ps1','SECURITY.md')) { Copy-Item (Join-Path $PSScriptRoot $file) $runtime }
     Copy-Item "$PSScriptRoot\DISABLE-CORSAIR.ps1" $runtime

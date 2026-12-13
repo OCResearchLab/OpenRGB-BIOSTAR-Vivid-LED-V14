@@ -23,3 +23,5 @@ Research checked 2026-12-13. This matrix records source leads, not clearance for
 
 ## Verified source-tag license texts
 Mbed TLS v3.2.1 LICENSE is Apache-2.0; libusb v1.0.27 and PawnIO.Modules 0.2.11 COPYING are LGPL 2.1 texts. HIDAPI-hotplug 0.15.0 offers GPLv3, BSD-style or original HIDAPI terms. Verbatim copies are in LICENSES/. Exact binary matching and additional notices remain pending. Apache-2.0 is not compatible with GPLv2-only; verify the entire combined application can be distributed under GPLv3-compatible terms before release.
+
+Qt license texts verified directly at https://github.com/qt/qtbase/tree/v6.8.3/LICENSES and LGPLv3 at https://github.com/qt/qt5compat/tree/v6.8.3/LICENSES. Included in LICENSES/. Build packaging now copies the directory into the runtime. Module-specific copyright and third-party notices, exact source and actual binary matching remain open.
