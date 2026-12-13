@@ -20,3 +20,6 @@ Research checked 2026-12-13. This matrix records source leads, not clearance for
 - Use Qt 6.8 SBOM and actual runtime inventory together; neither alone proves compliance.
 - No binary or FullSource publication until provenance, license texts, corresponding source and redistribution rights are checked.
 - A source-only overlay release may be assessed independently because it contains no bundled upstream prebuilt libraries. Review the entire repository history before changing visibility.
+
+## Verified source-tag license texts
+Mbed TLS v3.2.1 LICENSE is Apache-2.0; libusb v1.0.27 and PawnIO.Modules 0.2.11 COPYING are LGPL 2.1 texts. HIDAPI-hotplug 0.15.0 offers GPLv3, BSD-style or original HIDAPI terms. Verbatim copies are in LICENSES/. Exact binary matching and additional notices remain pending. Apache-2.0 is not compatible with GPLv2-only; verify the entire combined application can be distributed under GPLv3-compatible terms before release.
