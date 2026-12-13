@@ -9,7 +9,9 @@
 - [x] Independent rebuild from extracted FullSource (build #7, commit 0fb2bc0b).
 - [ ] Check repository history for proprietary material, secrets and personal identifiers.
 - [ ] Verify file-level upstream license grants and compatibility with actual Qt and other dependencies.
-- [ ] Inventory exact binary package and provenance of every bundled third-party component, including PawnIO library/modules.
+- [x] Inventory build #7 runtime binaries and verify both archive hashes; see BINARY-AUDIT.md.
+- [x] Match nine prebuilt runtime files against pinned upstream tree.
+- [ ] Verify original dependency releases, exact source and distribution rights (including static dependencies and DirectX).
 - [ ] Obtain applicable full licenses, notices and corresponding source (including dependencies as required).
 - [ ] Package complete corresponding source for exact binary, including build/install scripts and any required interface definitions; publish equivalent access alongside binary.
 - [x] RC2 immutable revisions and archive SHA256 checksums generated; final release hashes still required.
