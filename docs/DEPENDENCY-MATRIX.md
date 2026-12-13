@@ -28,3 +28,7 @@ Qt license texts verified directly at https://github.com/qt/qtbase/tree/v6.8.3/L
 
 ## Actual artifact audit
 See [BINARY-AUDIT.md](BINARY-AUDIT.md). Nine runtime binaries match upstream prebuilt inputs; 13 Qt DLLs and two DirectX DLLs require separate provenance review. Do not treat source-tag licenses as clearance for the exact distributed binaries.
+
+## Qt source collection
+Official 6.8.3 archives for qtbase, qtsvg and qt5compat: https://download.qt.io/archive/qt/6.8/6.8.3/submodules/. Collect-QtSource.ps1 downloads these, verifies published SHA256 sidecars and collects installed Qt SBOM if available. Source collection is not yet validated in CI. See https://www.qt.io/blog/qt-6.8-software-bill-of-materials.
+PawnIO author documentation distinguishes proprietary signed binary editions from LGPL source library: https://github.com/namazso/PawnIO.Modules/wiki/Using-PawnIO-Modules . Do not infer standalone DLL redistribution permission from installer permission. Obtain exact library provenance or explicit permission. DXC SDK redistribution remains unresolved; assess a tested no-DXC package separately.
