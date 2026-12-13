@@ -20,9 +20,13 @@
 
 An independent native controller overlay for OpenRGB 1.1, developed through hardware experiments and protocol analysis of BIOSTAR Vivid LED V14. It allows supported motherboards to be controlled alongside GPUs and other OpenRGB devices, using PawnIO rather than the vendor's BS_LED driver.
 
-The DEV-05 baseline was tested on a BIOSTAR A620MP-E PRO with a Ryzen 5 7600X and RTX 3070 AORUS MASTER under Windows 11. RC1 extends detection to experimental AM5 candidates and packages optional startup scripts. RC1 regression testing and public binary distribution review remain open.
+The DEV-05 baseline was tested on a BIOSTAR A620MP-E PRO with a Ryzen 5 7600X and RTX 3070 AORUS MASTER under Windows 11. RC1 extends detection to experimental AM5 candidates and packages optional startup scripts. RC2 general hardware operation was confirmed on the same board. Public binary distribution review remains open.
 
-![OpenRGB with BIOSTAR A620MP-E PRO](openrgb-biostar-a620mpe-pro.png)
+## Screenshot
+
+![OpenRGB with BIOSTAR A620MP-E PRO](images/openrgb-biostar-a620mpe-pro.png)
+
+*Actual hardware test: BIOSTAR A620MP-E PRO alongside GeForce RTX 3070 AORUS MASTER and SteelSeries Aerox 3 Wireless. The mode menu shows native effects, Smooth RGB and Direct.*
 
 ## Features
 
@@ -85,7 +89,7 @@ REMOVE-AUTOSTART.ps1                   Startup removal
 OCRLab-Startup.ps1                     Startup launcher
 ```
 
-Build with MSVC 2022 x64, Qt 6.8.3 and pinned upstream OpenRGB release_1.1. See [build instructions](BUILDING.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [compatibility probe design](docs/COMPATIBILITY-PROBE.md). RC2 CI successfully generated a full application source archive and SHA256 checksums; independent source rebuild and third-party corresponding source review remain open. The standalone Compatibility-Report.ps1 inventory is available in the repository; it does not access MCU registers. See [protocol notes](docs/PROTOCOL.md), [changelog](CHANGELOG.md) and [contributing](CONTRIBUTING.md). The overlay is not a full upstream source tree.
+Build with MSVC 2022 x64, Qt 6.8.3 and pinned upstream OpenRGB release_1.1. See [build instructions](BUILDING.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [compatibility probe design](docs/COMPATIBILITY-PROBE.md). RC2 CI successfully generated a full application source archive and SHA256 checksums; independent source rebuild passed in [CI build #7](https://github.com/OCResearchLab/OCResearchLab-OpenRGB-BIOSTAR/actions/runs/49088646135). Third-party corresponding source review remains open. The standalone Compatibility-Report.ps1 inventory is available in the repository; it does not access MCU registers. See [protocol notes](docs/PROTOCOL.md), [changelog](CHANGELOG.md) and [contributing](CONTRIBUTING.md). The overlay is not a full upstream source tree.
 
 ## License
 

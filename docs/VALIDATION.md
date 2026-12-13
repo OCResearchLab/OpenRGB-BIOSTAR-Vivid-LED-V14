@@ -12,3 +12,6 @@ Reported by the hardware tester on BIOSTAR A620MP-E PRO (AMD Ryzen 5 7600X, Wind
 
 ## RC2 — 2026-12-13
 Tester reported RC2 working on the existing test system. Individual RC2 startup, cold boot, and diagnostic script test results were not separately enumerated; retain those as pending explicit regression checks. RC1/RC2 CI unit tests and original packaging passed. Independent archive rebuild is now a separate CI gate.
+
+## CI build #7
+Both Windows build and independent FullSource rebuild completed successfully. Artifact 16666405476, source commit 0fb2bc0bd29434583b1605fa14e263ee476fcddc. The new runner verified the source archive checksum and produced an executable without cloning upstream. This is not a bit-identical rebuild claim. Screenshot in README documents the actual hardware UI.
