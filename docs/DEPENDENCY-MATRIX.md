@@ -1,0 +1,22 @@
+# Dependency provenance and redistribution gate
+
+Research checked 2026-12-13. This matrix records source leads, not clearance for exact binaries.
+
+| Component | Version lead | Source / evidence | Remaining action |
+| --- | --- | --- | --- |
+| OpenRGB | release_1.1, pinned 8e16de27858cf2be6af54a33ce003df74cb9fd3e | https://gitlab.com/CalcProgrammer1/OpenRGB/-/tree/release_1.1 | Preserve GPL-2.0-or-later grants, notices and corresponding source |
+| Qt | 6.8.3 | https://doc.qt.io/qt-6.8/licensing.html | Match deployed modules, exact source, SBOM, notices and LGPL/GPL obligations |
+| PawnIO modules | 0.2.11 per upstream tree history | https://github.com/namazso/PawnIO.Modules | Compare exact module hashes to release assets, include source and LGPL notices |
+| PawnIOLib | Unknown exact revision | https://github.com/namazso/PawnIO | Match library hash, source and binary distribution terms |
+| PawnIO driver | Separate installation | https://pawnio.eu/ | Do not bundle driver; signed binary terms differ from source |
+| libusb | 1.0.27 per OpenRGB.pro | https://github.com/libusb/libusb/tree/v1.0.27 | Verify exact DLL provenance, source and LGPL-2.1 obligations |
+| HIDAPI-hotplug | 0.15.0 lead from upstream history | https://codeberg.org/OpenRGB/hidapi-hotplug | Verify exact fork revision, selected license and DLL provenance |
+| Mbed TLS | 3.2.1 per OpenRGB.pro | https://github.com/Mbed-TLS/mbedtls/tree/v3.2.1 | Check exact tag license and static library build provenance; do not assume current dual license applies |
+| Other dependencies | Pending | Actual binary inventory and upstream build inputs | Include static libraries, headers, embedded assets and runtime components |
+
+## Distribution decisions
+- Driver and Effects Plugin remain separate official downloads.
+- Preserve dynamic Qt library replacement ability; no restrictions on lawful modification.
+- Use Qt 6.8 SBOM and actual runtime inventory together; neither alone proves compliance.
+- No binary or FullSource publication until provenance, license texts, corresponding source and redistribution rights are checked.
+- A source-only overlay release may be assessed independently because it contains no bundled upstream prebuilt libraries. Review the entire repository history before changing visibility.
