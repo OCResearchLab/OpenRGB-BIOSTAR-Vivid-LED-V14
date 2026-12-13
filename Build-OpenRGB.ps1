@@ -39,7 +39,7 @@ try {
     if ($jom) { Run-Native $jom.Source @() } else { Run-Native 'nmake.exe' @() }
     $exe = Join-Path $SourceDirectory 'release\OpenRGB.exe'
     if (!(Test-Path $exe)) { throw 'OpenRGB.exe missing after build.' }
-    Run-Native "$QtBin\windeployqt.exe" @('--no-patchqt','--no-quick-import','--no-translations','--no-system-d3d-compiler','--no-compiler-runtime','--no-opengl-sw','--no-network',$exe)
+    Run-Native "$QtBin\windeployqt.exe" @('--no-patchqt','--no-quick-import','--no-translations','--no-system-d3d-compiler','--no-system-dxc-compiler','--no-compiler-runtime','--no-opengl-sw','--no-network',$exe)
     foreach ($dll in @('Qt6Core5Compat.dll','Qt6OpenGL.dll')) { Copy-Item "$QtBin\$dll" release/ -Force }
     foreach ($file in @('OpenRGB.exe','PawnIOLib.dll','SmbusPIIX4.bin','Qt6Core.dll','platforms\qwindows.dll')) { if (!(Test-Path "release\$file")) { throw "Missing runtime: $file" } }
     $out = Join-Path $PSScriptRoot 'dist'
@@ -54,14 +54,17 @@ try {
     Copy-Item "$PSScriptRoot\docs" $runtime -Recurse
     Copy-Item "$PSScriptRoot\LICENSES" $runtime -Recurse
     Copy-Item "$PSScriptRoot\Controllers" $runtime -Recurse
+    Copy-Item "$PSScriptRoot\images" $runtime -Recurse
+    foreach ($dll in @('dxcompiler.dll','dxil.dll')) { if (Get-ChildItem $runtime -Recurse -File -Filter $dll) { throw "Unexpected DXC runtime: $dll" } }
+    foreach ($license in @('Qt-6.8.3-LGPL-3.0-only.txt','Qt-6.8.3-GPL-3.0-only.txt','MbedTLS-3.2.1-Apache-2.0.txt','libusb-1.0.27-LGPL-2.1.txt','PawnIO-Modules-0.2.11-LGPL-2.1.txt','hidapi-hotplug-0.15.0-LICENSE-bsd.txt')) { if (!(Test-Path (Join-Path $runtime "LICENSES\$license"))) { throw "Missing license: $license" } }
     foreach ($file in @('LICENSE','NOTICE.md','THIRD-PARTY-NOTICES.md','BUILDING.md','CHANGELOG.md','Package-Source.ps1','Compatibility-Report.ps1','SECURITY.md')) { Copy-Item (Join-Path $PSScriptRoot $file) $runtime }
     Copy-Item "$PSScriptRoot\DISABLE-CORSAIR.ps1" $runtime
     Copy-Item "$PSScriptRoot\RESTORE-CORSAIR.ps1" $runtime
     Copy-Item "$PSScriptRoot\Controllers" (Join-Path $runtime 'OCRLab-source') -Recurse
     foreach ($license in @('LICENSE','LICENSE.txt','COPYING')) { if (Test-Path $license) { Copy-Item $license $runtime } }
-    @("Upstream: https://github.com/CalcProgrammer1/OpenRGB/tree/$commit", "Tag: release_1.1", 'OCRLab BIOSTAR RC2: private development build; redistribution review pending.') | Set-Content (Join-Path $runtime 'BUILD-INFO.txt')
+    @("Upstream: https://github.com/CalcProgrammer1/OpenRGB/tree/$commit", "Tag: release_1.1", 'OCRLab BIOSTAR v1.0: private release candidate; redistribution review pending.') | Set-Content (Join-Path $runtime 'BUILD-INFO.txt')
     Get-FileHash (Join-Path $runtime 'OpenRGB.exe') -Algorithm SHA256 | Format-List | Out-String | Set-Content (Join-Path $runtime 'SHA256.txt')
-    $binaryZip = Join-Path $out 'OpenRGB-BIOSTAR-v1.0-RC2-Windows-x64.zip'
+    $binaryZip = Join-Path $out 'OpenRGB-BIOSTAR-v1.0-Windows-x64.zip'
     if (Test-Path $binaryZip) { throw 'Binary archive already exists.' }
     Compress-Archive -Path $runtime -DestinationPath $binaryZip
     Get-ChildItem $out -Filter '*.zip' | Sort-Object Name | ForEach-Object {

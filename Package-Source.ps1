@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 # Capture before qmake/build outputs exist. Only tracked upstream and overlay files.
 $out = Join-Path $PSScriptRoot 'dist'
 New-Item -ItemType Directory -Force $out | Out-Null
-$zip = Join-Path $out 'OpenRGB-BIOSTAR-v1.0-RC2-FullSource.zip'
+$zip = Join-Path $out 'OpenRGB-BIOSTAR-v1.0-FullSource.zip'
 if (Test-Path $zip) { throw 'Source archive already exists.' }
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ('OCRLab-source-' + [guid]::NewGuid())
 $root = Join-Path $tmp 'OpenRGB-BIOSTAR-Source'
