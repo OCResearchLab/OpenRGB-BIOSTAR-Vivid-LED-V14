@@ -20,3 +20,12 @@
 - [ ] Prepare upstream merge request separately.
 
 Until these gates pass, do not publish binary artifacts as a compliant stable release.
+
+## Build #9 follow-up
+- [x] v1.0 build, archive checks, CLI smoke test and independent source rebuild passed.
+- [x] Qt source collection CI passed.
+- [x] System DXC deployment excluded by build and archive checks.
+- [x] Gate new Windows/Qt artifacts on private repository status.
+- [ ] Review/remove existing artifacts and logs before changing visibility; see PUBLICATION-GATE.md.
+- [ ] Exact third-party binary provenance, corresponding source and notices.
+- [ ] Hardware regression of exact v1.0 package.

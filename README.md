@@ -8,7 +8,7 @@
 ![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D4)
 ![OpenRGB](https://img.shields.io/badge/OpenRGB-1.1-7656A6)
 ![License](https://img.shields.io/badge/controller-GPL--2.0--or--later-blue)
-![Status](https://img.shields.io/badge/status-v1.0%20RC2-orange)
+![Status](https://img.shields.io/badge/status-v1.0%20build%20verified-blue)
 
 [Compatibility](#compatibility) · [Installation](#installation) · [Features](#features) · [Development](#development) · [License](#license)
 
@@ -62,7 +62,7 @@ Experimental models are opt-in: create an empty `ENABLE-EXPERIMENTAL-BIOSTAR.txt
 4. Optionally install [Effects Plugin](https://openrgb.org/plugin_effects.html) 1.1 separately and select Direct.
 5. Disable OpenRGB's built-in Start at Login before enabling the optional OCRLab scheduled startup.
 
-Public downloads are not yet released. Private CI artifacts are development builds, not a public release. No global UAC, Defender or Secure Boot changes are required.
+The v1.0 build and independent source rebuild passed CI. Binary downloads are withheld pending completion of redistribution review. The controller overlay is source code, not a standalone executable; see BUILDING.md. No global UAC, Defender or Secure Boot changes are required.
 
 ## Hardware validation
 
@@ -89,7 +89,7 @@ REMOVE-AUTOSTART.ps1                   Startup removal
 OCRLab-Startup.ps1                     Startup launcher
 ```
 
-Build with MSVC 2022 x64, Qt 6.8.3 and pinned upstream OpenRGB release_1.1. See [build instructions](BUILDING.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [compatibility probe design](docs/COMPATIBILITY-PROBE.md). RC2 CI successfully generated a full application source archive and SHA256 checksums; independent source rebuild passed in [CI build #7](https://github.com/OCResearchLab/OCResearchLab-OpenRGB-BIOSTAR/actions/runs/49088646135). Third-party corresponding source review remains open. The standalone Compatibility-Report.ps1 inventory is available in the repository; it does not access MCU registers. See [protocol notes](docs/PROTOCOL.md), [changelog](CHANGELOG.md) and [contributing](CONTRIBUTING.md). The overlay is not a full upstream source tree.
+Build with MSVC 2022 x64, Qt 6.8.3 and pinned upstream OpenRGB release_1.1. See [build instructions](BUILDING.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [compatibility probe design](docs/COMPATIBILITY-PROBE.md). RC2 CI successfully generated a full application source archive and SHA256 checksums; independent source rebuild passed in [CI build #7](https://github.com/OCResearchLab/OCResearchLab-OpenRGB-BIOSTAR/actions/runs/49088646135). The v1.0 independent rebuild also passed in CI build #9, with Qt source collection and a CLI smoke test. Hardware regression of the exact v1.0 package and third-party corresponding source review remain open. The standalone Compatibility-Report.ps1 inventory is available in the repository; it does not access MCU registers. See [protocol notes](docs/PROTOCOL.md), [changelog](CHANGELOG.md) and [contributing](CONTRIBUTING.md). The overlay is not a full upstream source tree.
 
 ## License
 
