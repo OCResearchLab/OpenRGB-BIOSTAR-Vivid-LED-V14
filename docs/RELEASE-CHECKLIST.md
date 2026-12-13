@@ -29,3 +29,7 @@ Until these gates pass, do not publish binary artifacts as a compliant stable re
 - [ ] Review/remove existing artifacts and logs before changing visibility; see PUBLICATION-GATE.md.
 - [ ] Exact third-party binary provenance, corresponding source and notices.
 - [ ] Hardware regression of exact v1.0 package.
+
+- [x] Inspect all 21 historical main trees and available text diffs with basic secret patterns; no matches (limited audit).
+- [x] Eight older artifacts removed; two final build #9 artifacts retained.
+- [ ] Review remaining artifacts, image metadata and logs before public visibility; exact binary licensing remains unresolved.

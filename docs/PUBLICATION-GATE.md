@@ -17,3 +17,6 @@ At the time of review, ten unexpired artifacts were listed: 16669085022, 1666894
 ## Full binary release
 
 Still gated on exact PawnIOLib/module provenance and redistribution terms, matching third-party corresponding source and notices, and final hardware smoke test. Do not label the full distribution cleared or publish it solely on the basis of the source overlay license. No change to controller logic. No artifact deletion or visibility change performed by this commit.
+
+## Follow-up audit
+All 21 main-history commit trees were inspected for executable/archive/key/log extensions; none matched. Available textual commit diffs (20 commits; one image upload had no textual diff) were scanned for common GitHub/AWS credential patterns, quoted secrets and Windows user paths; no matches. This is a limited heuristic scan, not exhaustive secret detection. Image metadata, CI logs, other refs and repository metadata remain outside that scan. The owner removed eight old artifacts; API confirmed only build #9 Windows/full-source and Qt evidence artifacts remain. These still must not be exposed until redistribution review is resolved or the archives are retained separately in private storage.
