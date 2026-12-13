@@ -22,6 +22,8 @@ An independent native controller overlay for OpenRGB 1.1, developed through hard
 
 The DEV-05 baseline was tested on a BIOSTAR A620MP-E PRO with a Ryzen 5 7600X and RTX 3070 AORUS MASTER under Windows 11. RC1 extends detection to experimental AM5 candidates and packages optional startup scripts. RC1 regression testing and public binary distribution review remain open.
 
+![OpenRGB with BIOSTAR A620MP-E PRO](openrgb-biostar-a620mpe-pro.png)
+
 ## Features
 
 | Hardware control | Software control |
