@@ -54,6 +54,12 @@ Native effects: Meteor, Lightning, Wave, Starry Sky, Rainbow, Aurora, Breathe, S
 
 Experimental models are opt-in: create an empty `ENABLE-EXPERIMENTAL-BIOSTAR.txt` alongside OpenRGB.exe **only after reading the testing guide**. Detection checks DMI, AMD SMBus 1022:790B, PawnIO PIIX4 port 0, BIOSTAR PCI subsystem vendor 1565, MCU ID 14h and plausible channel A state. The verified model retains its exact subsystem-device gate. No Intel support or unrestricted probing. Detection reads known registers; profile application can write after detection. Disable automatic profiles and plugin startup before experimenting. Candidate listing is not proof of compatibility.
 
+## Community testing — testers wanted
+
+We are looking for owners of the experimental AM5 boards listed above and additional A620MP-E PRO owners. Please report your exact motherboard model, BIOS version, Windows version, detection result and tested effects through the [compatibility issue template](../../issues/new?template=compatibility.yml). Read [TEST-WINDOWS.md](TEST-WINDOWS.md) before enabling experimental detection. Start without automatic profiles or competing RGB software; do not enable experimental detection on unlisted boards. Report failures as well as successes. Do not post serial numbers or private logs.
+
+The source overlay is available for review and local builds; binary redistribution remains pending the dependency review. Community testing does not imply official OpenRGB or BIOSTAR endorsement.
+
 ## Installation
 
 1. Read [Windows installation](INSTALL-WINDOWS.md) and back up existing OpenRGB profiles.
