@@ -24,6 +24,12 @@ Looking for BIOSTAR A620MP-E PRO RGB software, ARGB fan control, or an alternati
 
 The DEV-05 baseline was tested on a BIOSTAR A620MP-E PRO with a Ryzen 5 7600X and RTX 3070 AORUS MASTER under Windows 11. RC1 extends detection to experimental AM5 candidates and packages optional startup scripts. RC2 general hardware operation was confirmed on the same board. Public binary distribution review remains open.
 
+## Project website and original BIOSTAR utility
+
+- [BIOSTAR RGB software — English project website](https://ocresearchlab.github.io/OpenRGB-BIOSTAR-Vivid-LED-V14/)
+- [Sterowanie RGB / ARGB BIOSTAR — polska strona projektu](https://ocresearchlab.github.io/OpenRGB-BIOSTAR-Vivid-LED-V14/pl/)
+- [BIOSTAR VIVID LED DJ community archive and official download link](https://github.com/OCResearchLab/Biostar-VIVID-LED-DJ-Archive) — original vendor utility, separate from this OpenRGB project.
+
 ## Screenshot
 
 ![OpenRGB with BIOSTAR A620MP-E PRO](images/openrgb-biostar-a620mpe-pro.png)
